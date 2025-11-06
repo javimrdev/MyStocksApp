@@ -1,102 +1,184 @@
-import Image, { type ImageProps } from "next/image";
-import { Button } from "@repo/ui/button";
-import styles from "./page.module.css";
+'use client';
 
-type Props = Omit<ImageProps, "src"> & {
-  srcLight: string;
-  srcDark: string;
-};
-
-const ThemeImage = (props: Props) => {
-  const { srcLight, srcDark, ...rest } = props;
-
-  return (
-    <>
-      <Image {...rest} src={srcLight} className="imgLight" />
-      <Image {...rest} src={srcDark} className="imgDark" />
-    </>
-  );
-};
+import { useCallback, useEffect, useState } from 'react';
+import { getApiInfo, getHealth, testMongo, testRedis } from '../src/lib/api';
 
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <ThemeImage
-          className={styles.logo}
-          srcLight="turborepo-dark.svg"
-          srcDark="turborepo-light.svg"
-          alt="Turborepo logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>apps/web/app/page.tsx</code>
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const [health, setHealth] = useState<any>(null);
+  const [apiInfo, setApiInfo] = useState<any>(null);
+  const [mongoResult, setMongoResult] = useState<any>(null);
+  const [redisResult, setRedisResult] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
 
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new/clone?demo-description=Learn+to+implement+a+monorepo+with+a+two+Next.js+sites+that+has+installed+three+local+packages.&demo-image=%2F%2Fimages.ctfassets.net%2Fe5382hct74si%2F4K8ZISWAzJ8X1504ca0zmC%2F0b21a1c6246add355e55816278ef54bc%2FBasic.png&demo-title=Monorepo+with+Turborepo&demo-url=https%3A%2F%2Fexamples-basic-web.vercel.sh%2F&from=templates&project-name=Monorepo+with+Turborepo&repository-name=monorepo-turborepo&repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fturborepo%2Ftree%2Fmain%2Fexamples%2Fbasic&root-directory=apps%2Fdocs&skippable-integrations=1&teamSlug=vercel&utm_source=create-turbo"
-            target="_blank"
-            rel="noopener noreferrer"
+  const fetchHealth = useCallback(async () => {
+    const result = await getHealth();
+    setHealth(result);
+  }, []);
+
+  const fetchApiInfo = useCallback(async () => {
+    const result = await getApiInfo();
+    setApiInfo(result);
+  }, []);
+
+  useEffect(() => {
+    // Fetch initial data
+    fetchHealth();
+    fetchApiInfo();
+  }, [fetchHealth, fetchApiInfo]);
+
+  const testMongoConnection = async () => {
+    setLoading(true);
+    const result = await testMongo();
+    setMongoResult(result);
+    setLoading(false);
+  };
+
+  const testRedisConnection = async () => {
+    setLoading(true);
+    const result = await testRedis();
+    setRedisResult(result);
+    setLoading(false);
+  };
+
+  return (
+    <div style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto' }}>
+      <h1>MyStocksApp - Turborepo Project</h1>
+      <p>
+        This is a Next.js frontend connected to a Fastify API with MongoDB and
+        Redis.
+      </p>
+
+      <div style={{ marginTop: '2rem' }}>
+        <h2>System Health</h2>
+        {health ? (
+          <div
+            style={{
+              background: '#f0f0f0',
+              padding: '1rem',
+              borderRadius: '8px',
+            }}
           >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://turborepo.com/docs?utm_source"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
+            <p>
+              <strong>Status:</strong> {health.status}
+            </p>
+            <p>
+              <strong>Timestamp:</strong> {health.timestamp}
+            </p>
+            {health.databases && (
+              <div>
+                <p>
+                  <strong>MongoDB:</strong> {health.databases.mongodb}
+                </p>
+                <p>
+                  <strong>Redis:</strong> {health.databases.redis}
+                </p>
+              </div>
+            )}
+          </div>
+        ) : (
+          <p>Loading health status...</p>
+        )}
+      </div>
+
+      <div style={{ marginTop: '2rem' }}>
+        <h2>API Information</h2>
+        {apiInfo ? (
+          <div
+            style={{
+              background: '#f0f0f0',
+              padding: '1rem',
+              borderRadius: '8px',
+            }}
           >
-            Read our docs
-          </a>
+            <p>
+              <strong>Message:</strong> {apiInfo.message}
+            </p>
+            <p>
+              <strong>Timestamp:</strong> {apiInfo.timestamp}
+            </p>
+          </div>
+        ) : (
+          <p>Loading API info...</p>
+        )}
+      </div>
+
+      <div style={{ marginTop: '2rem' }}>
+        <h2>Database Tests</h2>
+        <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
+          <button
+            type="button"
+            onClick={testMongoConnection}
+            disabled={loading}
+            style={{ padding: '0.5rem 1rem', fontSize: '1rem' }}
+          >
+            Test MongoDB Connection
+          </button>
+          <button
+            type="button"
+            onClick={testRedisConnection}
+            disabled={loading}
+            style={{ padding: '0.5rem 1rem', fontSize: '1rem' }}
+          >
+            Test Redis Connection
+          </button>
         </div>
-        <Button appName="web" className={styles.secondary}>
-          Open alert
-        </Button>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://vercel.com/templates?search=turborepo&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://turborepo.com?utm_source=create-turbo"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to turborepo.com →
-        </a>
-      </footer>
+
+        {mongoResult && (
+          <div
+            style={{
+              background: mongoResult.success ? '#d4edda' : '#f8d7da',
+              padding: '1rem',
+              borderRadius: '8px',
+              marginBottom: '1rem',
+            }}
+          >
+            <h3>MongoDB Test Result:</h3>
+            <p>
+              <strong>Success:</strong> {mongoResult.success ? 'Yes' : 'No'}
+            </p>
+            {mongoResult.insertedId && (
+              <p>
+                <strong>Inserted ID:</strong> {mongoResult.insertedId}
+              </p>
+            )}
+            {mongoResult.error && (
+              <p>
+                <strong>Error:</strong> {mongoResult.error}
+              </p>
+            )}
+          </div>
+        )}
+
+        {redisResult && (
+          <div
+            style={{
+              background: redisResult.success ? '#d4edda' : '#f8d7da',
+              padding: '1rem',
+              borderRadius: '8px',
+            }}
+          >
+            <h3>Redis Test Result:</h3>
+            <p>
+              <strong>Success:</strong> {redisResult.success ? 'Yes' : 'No'}
+            </p>
+            {redisResult.key && (
+              <p>
+                <strong>Key:</strong> {redisResult.key}
+              </p>
+            )}
+            {redisResult.value && (
+              <p>
+                <strong>Value:</strong> {redisResult.value}
+              </p>
+            )}
+            {redisResult.error && (
+              <p>
+                <strong>Error:</strong> {redisResult.error}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

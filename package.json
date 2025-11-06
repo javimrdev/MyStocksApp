@@ -5,10 +5,22 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "check-types": "turbo run check-types"
+    "format": "turbo run format",
+    "check": "turbo run check",
+    "fix": "turbo run fix",
+    "format-prettier": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "check-types": "turbo run check-types",
+    "docker:up": "echo 'Docker not available - please install Docker Desktop to run MongoDB and Redis'",
+    "docker:down": "echo 'Docker not available'",
+    "start:all": "pnpm run dev",
+    "stop:all": "echo 'Use Ctrl+C to stop development servers'",
+    "biome:check": "biome check .",
+    "biome:format": "biome format --write .",
+    "biome:lint": "biome lint .",
+    "biome:fix": "biome check --write ."
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.3.4",
     "prettier": "^3.6.2",
     "turbo": "^2.6.0",
     "typescript": "5.9.2"

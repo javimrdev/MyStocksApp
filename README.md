@@ -1,135 +1,141 @@
-# Turborepo starter
+# MyStocksApp - Turborepo Project
 
-This Turborepo starter is maintained by the Turborepo core team.
+A modern full-stack application built with Turborepo, featuring Next.js frontend, Fastify API, MongoDB, and Redis.
 
-## Using this example
+## 🚀 Tech Stack
 
-Run the following command:
+- **Frontend**: Next.js 16 (React 19)
+- **Backend**: Fastify 5
+- **Database**: MongoDB 8
+- **Cache**: Redis 7.4
+- **Package Manager**: pnpm
+- **Build System**: Turborepo 2.6
 
-```sh
-npx create-turbo@latest
-```
-
-## What's inside?
-
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
+## 📁 Project Structure
 
 ```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+MyStocksApp/
+├── apps/
+│   ├── web/          # Next.js frontend application
+│   └── api/          # Fastify API application
+├── packages/         # Shared packages
+│   ├── eslint-config/
+│   ├── typescript-config/
+│   └── ui/
+├── docker-compose.yml
+├── turbo.json
+└── package.json
 ```
 
-You can build a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
+## 🛠️ Getting Started
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
+### Prerequisites
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+- Node.js >= 18
+- Docker and Docker Compose
+- pnpm
 
-### Develop
+### Installation
 
-To develop all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
+1. Install dependencies:
+```bash
+pnpm install
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters):
-
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
-
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
+2. Start all services (frontend, API, MongoDB, Redis):
+```bash
+pnpm run start:all
 ```
 
-### Remote Caching
+This command will:
+- Start MongoDB and Redis containers
+- Start the Next.js development server (port 3000)
+- Start the Fastify API server (port 3001)
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+### Available Scripts
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+- `pnpm run dev` - Start development servers
+- `pnpm run build` - Build all applications
+- `pnpm run lint` - Lint all applications
+- `pnpm run start:all` - Start all services including Docker containers
+- `pnpm run stop:all` - Stop all services
+- `pnpm run docker:up` - Start Docker containers only
+- `pnpm run docker:down` - Stop Docker containers
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
+## 🔗 API Endpoints
 
+The Fastify API provides the following endpoints:
+
+- `GET /health` - Health check with database status
+- `GET /api` - Basic API information
+- `GET /api/test-mongo` - Test MongoDB connection
+- `GET /api/test-redis` - Test Redis connection
+
+## 🌐 Environment Variables
+
+Copy `.env.example` to `.env` and configure:
+
+```bash
+# MongoDB Configuration
+MONGODB_URI=mongodb://admin:password123@localhost:27017/myapp
+
+# Redis Configuration
+REDIS_URL=redis://localhost:6379
+
+# API Configuration
+PORT=3001
+
+# Web Configuration (Next.js)
+NEXT_PUBLIC_API_URL=http://localhost:3001
 ```
-cd my-turborepo
 
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
+## 🔧 Development
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
-```
+### Frontend (Next.js)
+- Location: `apps/web/`
+- Port: 3000
+- Framework: Next.js 16 with React 19
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+### API (Fastify)
+- Location: `apps/api/`
+- Port: 3001
+- Framework: Fastify 5
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+### Databases
+- **MongoDB**: Port 27017 (username: admin, password: password123)
+- **Redis**: Port 6379
 
-```
-# With [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
+## 🧪 Testing the Application
 
-# Without [global `turbo`](https://turborepo.com/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
-```
+1. Start all services with `pnpm run start:all`
+2. Open http://localhost:3000 in your browser
+3. Use the web interface to:
+   - Check system health
+   - Test MongoDB connection
+   - Test Redis connection
 
-## Useful Links
+## 📦 Package Management
 
-Learn more about the power of Turborepo:
+This project uses pnpm workspaces. Dependencies are managed at:
+- Root level: Shared development dependencies
+- App level: Application-specific dependencies
+- Package level: Shared library dependencies
 
-- [Tasks](https://turborepo.com/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.com/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.com/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.com/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.com/docs/reference/configuration)
-- [CLI Usage](https://turborepo.com/docs/reference/command-line-reference)
+## 🚀 Deployment
+
+The project is configured for easy deployment:
+
+1. Build all applications: `pnpm run build`
+2. The API can be containerized separately if needed
+3. The web app can be deployed to Vercel or similar platforms
+
+## 🤝 Contributing
+
+1. Make your changes
+2. Run `pnpm run lint` to ensure code quality
+3. Test your changes with `pnpm run dev`
+4. Submit a pull request
+
+## 📄 License
+
+This project is licensed under the MIT License.
